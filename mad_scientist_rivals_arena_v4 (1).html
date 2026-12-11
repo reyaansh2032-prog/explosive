@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>3D Mad Scientist Exhibition & Rivals Bomb Arena</title>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=gSyIzz7ADEDvItgKFTJT2HY920HtWtPiR2_s2MeGYhtCTVpsDBRUHQGH3dt6Mk1O2RigViWqo0EBs3fbnFxRLKbKeE51rn4qbSl3R1bVaDLxWmfJtu6XbDEibRnrTMdREtkdGVZKRQ5Xs5EpeHWZYVfS1DZikYpmQFCZ7i16SIPYg3q9Fm6N7Zl-u7eFzL6QxWYDaZghePqSI_5nG4cbMnhVZJU4xn1B_ex0QiJ9B4qt1Fp903taf-O2l3EBwfiWUsFZw1fuKOwGeziFFrOWvpc9MYR6YWyiO1ZFhGraRzYg_9UTMVhiNi6Fi8FoF6z7u2IzhhYJoAAQ8TYdj6K8UEi1AmK6Q25LOKwX1VWQGRA" charset="UTF-8"></script><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: #070b14; color: #f8fafc; overflow: hidden; width: 100vw; height: 100vh; }
+  canvas#world { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+  /* Top HUD */
+  #hud-top {
+    position: fixed; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; gap: 8px; z-index: 10;
+  }
+  .glass {
+    background: rgba(15, 23, 42, 0.86);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    backdrop-filter: blur(8px);
+    border-radius: 14px;
+    padding: 8px 13px;
+    pointer-events: auto;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.45);
+  }
+  #room-name { font-size: 0.95rem; font-weight: 800; color: #38bdf8; }
+  #online-badge { font-size: 0.72rem; color: #4ade80; font-weight: 600; margin-top: 2px; }
+
+  #bag-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .slot {
+    padding: 4px 8px; border-radius: 8px; font-size: 0.74rem; font-weight: 700;
+    background: #1e293b; border: 1px solid #334155; color: #94a3b8;
+  }
+  .slot.s1 { background: rgba(244,63,94,0.25); border-color: #f43f5e; color: #fda4af; }
+  .slot.s2 { background: rgba(245,158,11,0.25); border-color: #f59e0b; color: #fcd34d; }
+  .slot.s3 { background: rgba(16,185,129,0.25); border-color: #10b981; color: #6ee7b7; }
+  .slot.bomb-ready { background: linear-gradient(135deg, #f43f5e, #f59e0b); border-color: #fff; color: #fff; }
+
+  /* Arena Scoreboard HUD */
+  #arena-hud {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+    display: none; gap: 12px; align-items: center; z-index: 12;
+    background: rgba(15, 23, 42, 0.9); border: 2px solid #f59e0b;
+    padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .hp-pill { color: #4ade80; }
+  .ko-pill { color: #facc15; }
+  .mode-pill { color: #38bdf8; }
+
+  #aim-tip {
+    position: fixed; top: 108px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.78); color: #fde047;
+    padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    border: 1px solid rgba(250, 204, 21, 0.4); display: none; z-index: 11;
+    pointer-events: none;
+  }
+
+  #action-btn {
+    position: fixed; bottom: 165px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    color: white; font-weight: 800; font-size: 0.92rem;
+    padding: 11px 20px; border-radius: 999px;
+    border: 2px solid #bae6fd; box-shadow: 0 4px 20px rgba(56,189,248,0.5);
+    display: none; cursor: pointer; z-index: 20;
+  }
+
+  #right-controls {
+    position: fixed; bottom: 20px; right: 18px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px; z-index: 20;
+  }
+  .action-row { display: flex; gap: 10px; align-items: center; }
+
+  #throw-btn {
+    background: linear-gradient(135deg, #e11d48, #f59e0b);
+    color: white; font-weight: 800; font-size: 0.86rem;
+    padding: 13px 18px; border-radius: 999px;
+    border: 2px solid #fde047; box-shadow: 0 4px 18px rgba(244,63,94,0.55);
+    display: none; cursor: pointer; touch-action: manipulation;
+  }
+  #throw-btn:active { transform: scale(0.95); }
+
+  #jump-btn {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: 2px solid #a7f3d0; color: white;
+    font-weight: 900; font-size: 0.85rem;
+    box-shadow: 0 4px 16px rgba(16,185,129,0.5);
+    cursor: pointer; touch-action: manipulation;
+  }
+  #jump-btn:active { transform: scale(0.93); }
+
+  .l-btn {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(30, 41, 59, 0.78);
+    border: 2px solid rgba(148, 163, 184, 0.5);
+    color: white; font-size: 1.15rem; font-weight: bold;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; touch-action: none;
+  }
+
+  #joy-base {
+    position: fixed; bottom: 20px; left: 20px;
+    width: 118px; height: 118px; border-radius: 50%;
+    background: rgba(30, 41, 59, 0.55);
+    border: 2px solid rgba(56, 189, 248, 0.5);
+    z-index: 20; touch-action: none;
+  }
+  #joy-stick {
+    position: absolute; top: 34px; left: 34px;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7);
+    box-shadow: 0 0 12px rgba(56,189,248,0.8);
+    pointer-events: none;
+  }
+
+  /* Modals */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(3, 7, 18, 0.85);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 50;
+  }
+  .modal {
+    background: #131c31; border: 2px solid #38bdf8;
+    border-radius: 18px; max-width: 660px; width: 100%;
+    padding: 20px; box-shadow: 0 15px 45px rgba(0,0,0,0.75);
+    max-height: 92vh; overflow-y: auto;
+  }
+  .modal h2 { color: #38bdf8; margin-bottom: 8px; font-size: 1.2rem; }
+  .modal p, .modal li { font-size: 0.9rem; color: #e2e8f0; line-height: 1.45; }
+  .input-box {
+    width: 100%; padding: 11px 13px; margin: 8px 0 12px;
+    border-radius: 10px; border: 1px solid #475569;
+    background: #0b1120; color: white; font-size: 1rem; font-weight: 600;
+  }
+  .primary-btn {
+    width: 100%; padding: 12px; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    color: white; font-weight: 800; font-size: 1rem; cursor: pointer;
+  }
+  .craft-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .c-box {
+    background: #0b1120; border: 1px solid #334155; border-radius: 10px; padding: 8px; text-align: center;
+  }
+  .c-box select {
+    width: 100%; margin-top: 5px; padding: 6px; border-radius: 6px;
+    background: #1e293b; color: white; border: 1px solid #475569; font-weight: bold;
+  }
+
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .mode-btn {
+    background: #0b1120; border: 2px solid #334155; color: #f8fafc;
+    border-radius: 12px; padding: 12px 10px; text-align: left; cursor: pointer;
+    transition: 0.15s;
+  }
+  .mode-btn:hover, .mode-btn.selected { border-color: #f59e0b; background: rgba(245,158,11,0.16); }
+  .mode-btn b { display: block; font-size: 0.92rem; color: #fde047; margin-bottom: 3px; }
+  .mode-btn small { font-size: 0.75rem; color: #94a3b8; display: block; }
+
+  canvas#slide-preview {
+    width: 100%; border-radius: 10px; border: 2px solid #475569; margin: 10px 0; display: block;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+  }
+
+  #banner-toast {
+    position: fixed; top: 138px; left: 50%; transform: translateX(-50%);
+    background: rgba(190, 18, 60, 0.92); color: #fff; font-weight: 800;
+    padding: 8px 18px; border-radius: 999px; font-size: 0.86rem;
+    border: 1px solid #fde047; display: none; z-index: 30;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="world"></canvas>
+<div id="banner-toast"></div>
+
+<div id="hud-top">
+  <div class="glass">
+    <div id="room-name">Exhibition Main Hall</div>
+    <div id="online-badge">🟢 Live Exhibition • Multiplayer Ready</div>
+  </div>
+  <div class="glass" id="bag-bar">
+    <span class="slot" id="slot-g1">G1: —</span>
+    <span class="slot" id="slot-g2">G2: —</span>
+    <span class="slot" id="slot-g17">G17: —</span>
+    <span class="slot" id="slot-bomb">Bomb: None</span>
+  </div>
+</div>
+
+<div id="arena-hud">
+  <span class="hp-pill" id="hud-hp">❤️ HP: 150</span>
+  <span class="ko-pill" id="hud-ko">🏆 KOs: 0</span>
+  <span class="mode-pill" id="hud-mode">Free-For-All</span>
+  <button style="background:#ef4444;border:none;color:white;padding:3px 9px;border-radius:999px;font-weight:bold;cursor:pointer;" onclick="leaveArena()">Exit</button>
+</div>
+
+<div id="aim-tip">🎯 Tap anywhere on the floor/platforms to pick landing spot, or press Throw!</div>
+
+<button id="action-btn">📊 Inspect Slide</button>
+
+<div id="joy-base"><div id="joy-stick"></div></div>
+
+<div id="right-controls">
+  <button id="throw-btn">💣 Throw at Target!</button>
+  <div class="action-row">
+    <button id="jump-btn">⬆️ JUMP</button>
+    <button class="l-btn" id="btn-left">◀</button>
+    <button class="l-btn" id="btn-right">▶</button>
+  </div>
+</div>
+
+<!-- Join Lobby Modal -->
+<div class="modal-bg" id="join-modal" style="display:flex;">
+  <div class="modal">
+    <h2>🧪 3D Science Exhibition &amp; Rivals Arena</h2>
+    <p>Presented by <strong>Dev, Ahnya, Aprameya, Reyaansh &amp; Shreyansh</strong></p>
+    <ul style="padding-left:18px;margin-top:8px;">
+      <li><strong>Actual PPT Slides on the Walls:</strong> All 10 slides from <em>Science.pptx</em> are rendered on the 3D gallery walls with their original design &amp; layout.</li>
+      <li><strong>Jump, Ramps &amp; Targeted Bombs:</strong> Jump onto platforms, tap where your bomb lands, and battle NPCs or friends!</li>
+    </ul>
+    <input type="text" id="player-name-input" class="input-box" placeholder="Enter Your Name (e.g., Reyaansh / Parent)" maxlength="16">
+    <input type="text" id="room-code-input" class="input-box" value="SCIENCE-EXPO" placeholder="Exhibition Room Code" maxlength="16">
+    <button class="primary-btn" onclick="joinExhibition()">🚀 Enter Exhibition Hall</button>
+  </div>
+</div>
+
+<!-- Actual Slide Viewer Modal -->
+<div class="modal-bg" id="slide-modal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 id="s-modal-title">Slide 1 of 10</h2>
+      <div style="display:flex;gap:6px;">
+        <button class="l-btn" style="width:36px;height:36px;font-size:0.9rem;" onclick="stepSlide(-1)">◀</button>
+        <button class="l-btn" style="width:36px;height:36px;font-size:0.9rem;" onclick="stepSlide(1)">▶</button>
+      </div>
+    </div>
+    <canvas id="slide-preview" width="960" height="540"></canvas>
+    <button class="primary-btn" onclick="closeModal('slide-modal')">Back to 3D Hall</button>
+  </div>
+</div>
+
+<!-- Bomb Crafting Modal -->
+<div class="modal-bg" id="craft-modal">
+  <div class="modal">
+    <h2>⚗️ Custom Bomb Crafter</h2>
+    <p style="font-size:0.84rem;color:#94a3b8;">Combine 1 element from each group and name your bomb. Test different combinations in the Arena to see which hits hardest!</p>
+    <div class="craft-grid">
+      <div class="c-box">
+        <div style="color:#fb7185;font-size:0.74rem;font-weight:700;">1. Alkali (1 e⁻)</div>
+        <select id="pick-g1"></select>
+      </div>
+      <div class="c-box">
+        <div style="color:#fbbf24;font-size:0.74rem;font-weight:700;">2. Alk. Earth (2 e⁻)</div>
+        <select id="pick-g2"></select>
+      </div>
+      <div class="c-box">
+        <div style="color:#34d399;font-size:0.74rem;font-weight:700;">3. Halogen (7 e⁻)</div>
+        <select id="pick-g17"></select>
+      </div>
+    </div>
+    <input type="text" id="bomb-name-input" class="input-box" placeholder="Name your bomb (e.g., Neon Nova)" maxlength="22">
+    <button class="primary-btn" style="background:linear-gradient(135deg,#f43f5e,#f59e0b);" onclick="craftBomb()">💥 Craft &amp; Equip Bomb</button>
+    <button class="primary-btn" style="background:#334155;margin-top:8px;" onclick="closeModal('craft-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- Rivals Arena Mode Selector Modal -->
+<div class="modal-bg" id="arena-modal">
+  <div class="modal">
+    <h2>⚔️ Rivals Bomb Arena — Match Setup</h2>
+    <p style="font-size:0.84rem;color:#94a3b8;">Jump up ramps onto high platforms, aim your landing target ring, and battle NPCs or friends!</p>
+    <div class="mode-grid">
+      <div class="mode-btn selected" id="m-ffa" onclick="selectArenaMode('ffa')">
+        <b>🔥 Free-For-All (Humans + NPCs)</b>
+        <small>Everyone vs. everyone! Blast NPC bots and online visitors.</small>
+      </div>
+      <div class="mode-btn" id="m-duel" onclick="selectArenaMode('duel')">
+        <b>⚔️ 1v1 Rivals Duel</b>
+        <small>Face a live human challenger (or Champion NPC if solo).</small>
+      </div>
+      <div class="mode-btn" id="m-coop" onclick="selectArenaMode('coop')">
+        <b>🛡️ Co-op Squad vs. NPC Wave</b>
+        <small>All human players team up against a squad of NPC bots!</small>
+      </div>
+      <div class="mode-btn" id="m-pvp" onclick="selectArenaMode('pvp')">
+        <b>👥 Humans-Only Skirmish</b>
+        <small>Pure PvP arena with online visitors (spawns 1 practice bot if alone).</small>
+      </div>
+    </div>
+    <button class="primary-btn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);" onclick="enterArena()">🚀 Launch into Rivals Arena</button>
+    <button class="primary-btn" style="background:#334155;margin-top:8px;" onclick="closeModal('arena-modal')">Cancel</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
+<script>
+// ================= ELEMENTS (NO POWER SPOILERS) =================
+const ELEMENTS = {
+  g1: [
+    { sym: 'Li', name: 'Lithium', shells: 2, power: 52, color: '#ff2a5f' },
+    { sym: 'Na', name: 'Sodium', shells: 3, power: 70, color: '#facc15' },
+    { sym: 'K',  name: 'Potassium', shells: 4, power: 84, color: '#c084fc' },
+    { sym: 'Rb', name: 'Rubidium', shells: 5, power: 92, color: '#fb7185' },
+    { sym: 'Cs', name: 'Cesium', shells: 6, power: 100, color: '#38bdf8' }
+  ],
+  g2: [
+    { sym: 'Be', name: 'Beryllium', shells: 2, power: 32, color: '#e2e8f0' },
+    { sym: 'Mg', name: 'Magnesium', shells: 3, power: 58, color: '#ffffff' },
+    { sym: 'Ca', name: 'Calcium', shells: 4, power: 74, color: '#fb923c' },
+    { sym: 'Sr', name: 'Strontium', shells: 5, power: 86, color: '#ef4444' },
+    { sym: 'Ba', name: 'Barium', shells: 6, power: 96, color: '#4ade80' }
+  ],
+  g17: [
+    { sym: 'F',  name: 'Fluorine', shells: 2, power: 100, color: '#fde047' },
+    { sym: 'Cl', name: 'Chlorine', shells: 3, power: 85, color: '#a3e635' },
+    { sym: 'Br', name: 'Bromine', shells: 4, power: 68, color: '#f97316' },
+    { sym: 'I',  name: 'Iodine', shells: 5, power: 50, color: '#a855f7' },
+    { sym: 'At', name: 'Astatine', shells: 6, power: 38, color: '#94a3b8' }
+  ]
+};
+
+// ================= EXACT 10 SLIDES FROM Science.pptx =================
+// Faithful 16:9 recreation of the exact slide text, layout, and signature gradient from Science.pptx
+function drawGradientBg(ctx, W, H) {
+  const g = ctx.createLinearGradient(0, H, W, 0);
+  g.addColorStop(0, '#85c6b3');
+  g.addColorStop(0.5, '#86a9d6');
+  g.addColorStop(1, '#858ae8');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '';
+  let curY = y;
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + ' ';
+    if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+      ctx.fillText(line.trim(), x, curY);
+      line = words[n] + ' ';
+      curY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line.trim(), x, curY);
+  return curY + lineHeight;
+}
+
+const ACTUAL_SLIDES = [
+  {
+    num: 1, title: 'Slide 1: HOW TO BUILD A BOMB',
+    draw(ctx, W, H) {
+      drawGradientBg(ctx, W, H);
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = '900 56px Segoe UI, Arial, sans-serif';
+      ctx.fillText('HOW TO BUILD A BOMB', W / 2, 225);
+
+      ctx.font = 'italic 600 30px Segoe UI, Arial, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText('Using science (maybe...)', W / 2, 278);
+
+      ctx.font = '700 23px Segoe UI, Arial, sans-serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('Presented By: Dev, Ahnya, Aprameya , Reyaansh and Shreyansh', W / 2, 430);
+    }
+  },
+  {
+    num: 2, title: 'Slide 2: Theme Backdrop',
+    draw(ctx, W, H) {
+      drawGradientBg(ctx, W, H);
+      // Subtle translucent atomic rings overlay on the pure gradient slide
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 4;
+      [90, 150, 210].forEach(r => {
+        ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.fillStyle = 'rgba(15,23,42,0.75)';
+      ctx.font = 'bold 26px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Science.pptx — Visual Theme Slide', W / 2, H / 2 + 8);
+    }
+  },
+  {
+    num: 3, title: 'Slide 3: WE LEARNT:',
+    draw(ctx, W, H) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      // Left gradient accent bar
+      const g = ctx.createLinearGradient(0, H, 0, 0);
+      g.addColorStop(0, '#85c6b3'); g.addColorStop(1, '#858ae8');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 36, H);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'left';
+      ctx.font = '900 46px Segoe UI, Arial, sans-serif';
+      ctx.fillText('WE LEARNT:', 85, 110);
+
+      const items = ['REACTIVITY', 'PERIODIC TABLE', 'ELECTRON SHELLS', 'VALENCE ELECTRON', 'ELEMENTS'];
+      items.forEach((txt, i) => {
+        const y = 175 + i * 68;
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath(); ctx.roundRect(85, y - 36, 780, 52, 12); ctx.fill();
+        ctx.fillStyle = '#4f46e5';
+        ctx.beginPath(); ctx.arc(118, y - 10, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 28px Segoe UI, Arial, sans-serif';
+        ctx.fillText(txt, 145, y);
+      });
+    }
+  },
+  {
+    num: 4, title: 'Slide 4: WHY MAKE A BOMB IN THE FIRST PLACE ?',
+    draw(ctx, W, H) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      drawGradientBg(ctx, W, 155);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = '900 36px Segoe UI, Arial, sans-serif';
+      ctx.fillText('HOW TO BE MAD SCIENTISTS(LITERALLY )', W / 2, 72);
+      ctx.font = '800 26px Segoe UI, Arial, sans-serif';
+      ctx.fillText('WHY MAKE A BOMB IN THE FIRST PLACE ?', W / 2, 120);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(90, 205, W - 180, 230, 20); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '700 30px Segoe UI, Arial, sans-serif';
+      wrapText(ctx, 'So... its sounds about right if we make a bomb to present our learnings ... right ? Doesn’t matter we did it anyways', W / 2, 285, W - 250, 46);
+    }
+  },
+  {
+    num: 5, title: 'Slide 5: THE PERIODIC TABLE',
+    draw(ctx, W, H) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      drawGradientBg(ctx, W, 115);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = '900 42px Segoe UI, Arial, sans-serif';
+      ctx.fillText('THE PERDIODIC TABLE', W / 2, 74);
+
+      ctx.textAlign = 'left';
+      ctx.font = '600 28px Segoe UI, Arial, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      wrapText(
+        ctx,
+        'The Periodic table is a table that organizes all the elements based on their atomic number , reactivity etc . It Organises the elements in different groups like noble gases , metalloids , metals, alkali metals, which helps get an idea of the way a element reacts .',
+        85, 195, W - 170, 46
+      );
+    }
+  },
+  {
+    num: 6, title: 'Slide 6: HOW TO MAKE A BOMB 101',
+    draw(ctx, W, H) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      drawGradientBg(ctx, W, 115);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = '900 40px Segoe UI, Arial, sans-serif';
+      ctx.fillText('HOW TO MAKE A BOMB 101-', W / 2, 74);
+
+      ctx.textAlign = 'left';
+      ctx.font = '800 27px Segoe UI, Arial, sans-serif';
+      ctx.fillStyle = '#312e81';
+      ctx.fillText('How do we know which elements need to use?', 80, 170);
+
+      ctx.font = '600 25px Segoe UI, Arial, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      const nextY = wrapText(ctx, 'The Periodic table literally organized them according to reactive and unreactive.', 80, 218, W - 160, 38);
+
+      ctx.font = '800 26px Segoe UI, Arial, sans-serif';
+      ctx.fillText('The groups (columns):', 80, nextY + 24);
+
+      const cols = [
+        { name: '1. Alkali metals', c: '#f43f5e' },
+        { name: '2. Alkali Earth', c: '#f59e0b' },
+        { name: '3. Halogens', c: '#10b981' }
+      ];
+      cols.forEach((item, idx) => {
+        const bx = 80 + idx * 275;
+        const by = nextY + 48;
+        ctx.fillStyle = item.c;
+        ctx.beginPath(); ctx.roundRect(bx, by, 255, 68, 14); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 24px Segoe UI, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(item.name, bx + 127, by + 42);
+      });
+    }
+  },
+  {
+    num: 7, title: 'Slide 7: ACTUAL ELEMENTS USED',
+    draw(ctx, W, H) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      drawGradientBg(ctx, W, 115);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = '900 42px Segoe UI, Arial, sans-serif';
+      ctx.fillText('ACTUAL ELEMENTS USED', W / 2, 74);
+
+      const cards = [
+        { num: '1', label: 'Alkali Metals', sub: 'Li • Na • K • Rb • Cs', col: '#f43f5e' },
+        { num: '2', label: 'Alkali Earth', sub: 'Be • Mg • Ca • Sr • Ba', col: '#f59e0b' },
+        { num: '3', label: 'Halogens', sub: 'F • Cl • Br • I • At', col: '#10b981' }
+      ];
+      cards.forEach((c, idx) => {
+        const cx = 80 + idx * 275;
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = c.col;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.roundRect(cx, 165, 250, 310, 18); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = c.col;
+        ctx.beginPath(); ctx.arc(cx + 125, 225, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 32px Segoe UI, sans-serif';
+        ctx.fillText(c.num, cx + 125, 236);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 24px Segoe UI, sans-serif';
+        ctx.fillText(c.label, cx + 125, 310);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 19px Segoe UI, sans-serif';
+        ctx.fillText(c.sub, cx + 125, 360);
+      });
+    }
+  },
+  {
+    num: 8, title: 'Slide 8: ELECTRON SHELLS',
+    draw(ctx, W, H) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      drawGradientBg(ctx, W, 115);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = '900 42px Segoe UI, Arial, sans-serif';
+      ctx.fillText('ELECTRON SHELLS', W / 2, 74);
+
+      const shells = [
+        { num: '1', title: 'Alkali (1 outer e⁻)', desc: 'More shells = more reactive', col: '#f43f5e', rings: 3 },
+        { num: '2', title: 'Alkali Earth (2 outer e⁻)', desc: 'More shells = more reactive', col: '#f59e0b', rings: 3 },
+        { num: '3', title: 'Halogens (7 outer e⁻)', desc: 'Fewer shells = more reactive', col: '#10b981', rings: 2 }
+      ];
+      shells.forEach((s, idx) => {
+        const cx = 205 + idx * 275;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(cx, 255, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText(s.num, cx, 261);
+
+        for (let r = 1; r <= s.rings; r++) {
+          ctx.strokeStyle = s.col;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(cx, 255, 24 + r * 22, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 20px Segoe UI, sans-serif';
+        ctx.fillText(s.title, cx, 385);
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 17px Segoe UI, sans-serif';
+        ctx.fillText(s.desc, cx, 418);
+      });
+    }
+  },
+  {
+    num: 9, title: 'Slide 9: THE TEST',
+    draw(ctx, W, H) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      drawGradientBg(ctx, W, 115);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = '900 44px Segoe UI, Arial, sans-serif';
+      ctx.fillText('THE TEST', W / 2, 74);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.roundRect(120, 165, W - 240, 290, 22); ctx.fill();
+
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 32px Segoe UI, sans-serif';
+      ctx.fillText('💥 LIVE CONTAINMENT & ARENA TEST', W / 2, 245);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 23px Segoe UI, sans-serif';
+      ctx.fillText('1. Collect your 3 elements from the rooms', W / 2, 305);
+      ctx.fillText('2. Craft & name your bomb at the Lab Table', W / 2, 350);
+      ctx.fillText('3. Enter the Rivals Arena & test your blast!', W / 2, 395);
+    }
+  },
+  {
+    num: 10, title: 'Slide 10: THANK YOU',
+    draw(ctx, W, H) {
+      drawGradientBg(ctx, W, H);
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = '900 46px Segoe UI, Arial, sans-serif';
+      ctx.fillText('ARE THERE ANY QUESTIONS?', W / 2, 195);
+
+      ctx.font = '700 28px Segoe UI, Arial, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText('Thanks to everyone for participating', W / 2, 260);
+
+      ctx.font = '900 54px Segoe UI, Arial, sans-serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('THANK YOU', W / 2, 365);
+    }
+  }
+];
+
+function renderSlideToCanvas(cvs, slide) {
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0, 0, W, H);
+  slide.draw(ctx, W, H);
+
+  // Subtle slide number badge in bottom-right
+  ctx.textAlign = 'right';
+  ctx.font = 'bold 16px Segoe UI, sans-serif';
+  ctx.fillStyle = 'rgba(15,23,42,0.65)';
+  ctx.fillText(`${slide.num} / 10`, W - 24, H - 18);
+}
+
+// ================= THREE.JS 3D SCENE =================
+const canvas = document.getElementById('world');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090e1a);
+scene.fog = new THREE.Fog(0x090e1a, 20, 72);
+
+const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 130);
+const EYE_HEIGHT = 1.65;
+camera.position.set(0, EYE_HEIGHT, 18);
+
+scene.add(new THREE.AmbientLight(0xe0f2fe, 0.9));
+const sunLight = new THREE.DirectionalLight(0xffffff, 0.65);
+sunLight.position.set(12, 26, 14);
+scene.add(sunLight);
+
+function makeBadge(text, bg = 'rgba(15,23,42,0.86)', fg = '#ffffff') {
+  const c = document.createElement('canvas');
+  c.width = 340; c.height = 72;
+  const cx = c.getContext('2d');
+  cx.fillStyle = bg;
+  cx.beginPath(); cx.roundRect(8, 8, 324, 56, 16); cx.fill();
+  cx.strokeStyle = 'rgba(255,255,255,0.55)'; cx.lineWidth = 3; cx.stroke();
+  cx.fillStyle = fg; cx.font = 'bold 23px Segoe UI, sans-serif';
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(text, 170, 37);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+  sp.scale.set(2.5, 0.53, 1);
+  return sp;
+}
+
+// Floor & Ceiling
+const fCvs = document.createElement('canvas');
+fCvs.width = 256; fCvs.height = 256;
+const fc = fCvs.getContext('2d');
+fc.fillStyle = '#1e293b'; fc.fillRect(0, 0, 256, 256);
+fc.fillStyle = '#273549'; fc.fillRect(0, 0, 128, 128); fc.fillRect(128, 128, 128, 128);
+const fTex = new THREE.CanvasTexture(fCvs);
+fTex.wrapS = fTex.wrapT = THREE.RepeatWrapping;
+fTex.repeat.set(34, 48);
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(68, 96), new THREE.MeshStandardMaterial({ map: fTex, roughness: 0.55 }));
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+
+const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(68, 96), new THREE.MeshStandardMaterial({ color: 0x0b1120 }));
+ceiling.rotation.x = Math.PI / 2;
+ceiling.position.y = 7.5;
+scene.add(ceiling);
+
+// ================= COLLIDERS, PLATFORMS & RAMPS =================
+const wallColliders = [];
+const platforms = [];
+const ramps = [];
+const targetMeshes = [floor];
+
+function addWall(x, z, w, d, hex, trimHex = 0x38bdf8) {
+  const h = 5.2;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: hex, roughness: 0.65 }));
+  m.position.set(x, h / 2, z);
+  scene.add(m);
+
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.12, d + 0.04), new THREE.MeshBasicMaterial({ color: trimHex }));
+  trim.position.set(x, 0.06, z);
+  scene.add(trim);
+
+  wallColliders.push({ minX: x - w / 2 - 0.35, maxX: x + w / 2 + 0.35, minZ: z - d / 2 - 0.35, maxZ: z + d / 2 + 0.35 });
+}
+
+function addPlatform(x, z, w, h, d, hex, edgeHex = 0x38bdf8) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: hex, roughness: 0.45 }));
+  m.position.set(x, h / 2, z);
+  scene.add(m);
+  targetMeshes.push(m);
+
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, 0.1, d + 0.05), new THREE.MeshBasicMaterial({ color: edgeHex }));
+  trim.position.set(x, h + 0.02, z);
+  scene.add(trim);
+
+  platforms.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, topY: h });
+}
+
+function addRamp(x, z, w, d, lowY, highY, dir, hex = 0x0284c7) {
+  const span = (dir === 'N' || dir === 'S') ? d : w;
+  const rise = highY - lowY;
+  const angle = Math.atan2(rise, span);
+  const slopeLen = Math.hypot(span, rise);
+
+  const geo = (dir === 'N' || dir === 'S')
+    ? new THREE.BoxGeometry(w, 0.25, slopeLen)
+    : new THREE.BoxGeometry(slopeLen, 0.25, d);
+
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: hex, roughness: 0.4 }));
+  m.position.set(x, (lowY + highY) / 2 - 0.1, z);
+
+  if (dir === 'N') m.rotation.x = angle;
+  if (dir === 'S') m.rotation.x = -angle;
+  if (dir === 'E') m.rotation.z = angle;
+  if (dir === 'W') m.rotation.z = -angle;
+
+  scene.add(m);
+  targetMeshes.push(m);
+
+  ramps.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, lowY, highY, dir });
+}
+
+// ================= GALLERY & CORRIDOR WALLS =================
+addWall(0, 21, 9.5, 0.5, 0x1e3a8a);
+addWall(-4.5, 17.5, 0.5, 7, 0x1e3a8a);
+addWall(-4.5, 2.5, 0.5, 5, 0x1e3a8a);
+addWall(-4.5, -11, 0.5, 4, 0x1e3a8a);
+addWall(4.5, 17.5, 0.5, 7, 0x1e3a8a);
+addWall(4.5, -3.5, 0.5, 17, 0x1e3a8a);
+
+// Room 1: Alkali Metals
+addWall(-10.25, 14, 12, 0.5, 0x9f1239, 0xf43f5e);
+addWall(-10.25, 5, 12, 0.5, 0x9f1239, 0xf43f5e);
+addWall(-16, 9.5, 0.5, 9.5, 0x9f1239, 0xf43f5e);
+addWall(-4.5, 12.75, 0.5, 2.5, 0x9f1239, 0xf43f5e);
+addWall(-4.5, 6.25, 0.5, 2.5, 0x9f1239, 0xf43f5e);
+
+// Room 2: Alkaline Earth
+addWall(10.25, 14, 12, 0.5, 0xb45309, 0xf59e0b);
+addWall(10.25, 5, 12, 0.5, 0xb45309, 0xf59e0b);
+addWall(16, 9.5, 0.5, 9.5, 0xb45309, 0xf59e0b);
+addWall(4.5, 12.75, 0.5, 2.5, 0xb45309, 0xf59e0b);
+addWall(4.5, 6.25, 0.5, 2.5, 0xb45309, 0xf59e0b);
+
+// Room 3: Halogens
+addWall(-10.25, 0, 12, 0.5, 0x065f46, 0x10b981);
+addWall(-10.25, -9, 12, 0.5, 0x065f46, 0x10b981);
+addWall(-16, -4.5, 0.5, 9.5, 0x065f46, 0x10b981);
+addWall(-4.5, -1.25, 0.5, 2.5, 0x065f46, 0x10b981);
+addWall(-4.5, -7.75, 0.5, 2.5, 0x065f46, 0x10b981);
+
+// Crafting & Arena Lobby
+addWall(-8, -16.5, 0.5, 7.5, 0x581c87, 0xc084fc);
+addWall(8, -16.5, 0.5, 7.5, 0x581c87, 0xc084fc);
+addWall(-6.25, -13, 4, 0.5, 0x581c87, 0xc084fc);
+addWall(6.25, -13, 4, 0.5, 0x581c87, 0xc084fc);
+addWall(0, -20, 16.5, 0.6, 0x7c2d12, 0xf59e0b);
+
+// Hallway Stepping Platforms
+addPlatform(0, 11.5, 2.2, 0.75, 2.2, 0x1d4ed8, 0x38bdf8);
+addPlatform(0, 8.2, 2.2, 1.45, 2.2, 0x2563eb, 0x38bdf8);
+
+// ================= RIVALS STYLE ARENA WITH RAMPS & PLATFORMS =================
+addWall(0, -52, 38.5, 0.6, 0x1e1b4b, 0xf43f5e);
+addWall(-19, -37, 0.6, 30.5, 0x1e1b4b, 0x38bdf8);
+addWall(19, -37, 0.6, 30.5, 0x1e1b4b, 0x38bdf8);
+addWall(0, -22, 38.5, 0.6, 0x1e1b4b, 0xf59e0b);
+
+addPlatform(0, -37, 6.0, 2.0, 6.0, 0x334155, 0xf59e0b);
+addRamp(0, -31.5, 3.2, 5.0, 0, 2.0, 'N', 0x0284c7);
+addRamp(0, -42.5, 3.2, 5.0, 0, 2.0, 'S', 0x0284c7);
+
+addPlatform(-12.5, -37, 5.0, 2.4, 8.0, 0x312e81, 0x38bdf8);
+addRamp(-12.5, -30.5, 3.0, 5.0, 0, 2.4, 'N', 0x4f46e5);
+
+addPlatform(12.5, -37, 5.0, 2.4, 8.0, 0x312e81, 0x38bdf8);
+addRamp(12.5, -30.5, 3.0, 5.0, 0, 2.4, 'N', 0x4f46e5);
+
+addPlatform(-6.5, -37, 2.6, 2.2, 2.6, 0x0f766e, 0x34d399);
+addPlatform(6.5, -37, 2.6, 2.2, 2.6, 0x0f766e, 0x34d399);
+
+addPlatform(-8.0, -27, 2.8, 1.0, 1.8, 0x475569, 0xfacc15);
+addPlatform(8.0, -27, 2.8, 1.0, 1.8, 0x475569, 0xfacc15);
+addPlatform(-8.0, -46, 2.8, 1.0, 1.8, 0x475569, 0xfacc15);
+addPlatform(8.0, -46, 2.8, 1.0, 1.8, 0x475569, 0xfacc15);
+
+// ================= MOUNT ALL 10 ACTUAL PPT SLIDES =================
+const interactables = [];
+let currentSlideIdx = 0;
+
+function mountSlide(idx, x, y, z, rotY) {
+  const slide = ACTUAL_SLIDES[idx];
+  const sc = document.createElement('canvas');
+  sc.width = 960; sc.height = 540;
+  renderSlideToCanvas(sc, slide);
+  const tex = new THREE.CanvasTexture(sc);
+
+  const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(3.6, 2.05, 0.12),
+    [
+      new THREE.MeshBasicMaterial({ color: 0x85c6b3 }),
+      new THREE.MeshBasicMaterial({ color: 0x858ae8 }),
+      new THREE.MeshBasicMaterial({ color: 0xffffff }),
+      new THREE.MeshBasicMaterial({ color: 0xffffff }),
+      new THREE.MeshBasicMaterial({ map: tex }),
+      new THREE.MeshBasicMaterial({ color: 0x0f172a })
+    ]
+  );
+  frame.position.set(x, y, z);
+  frame.rotation.y = rotY;
+  scene.add(frame);
+
+  interactables.push({ x, z, type: 'slide', slideIndex: idx, prompt: `📊 View ${slide.title}` });
+}
+
+mountSlide(0, -4.15, 2.05, 18.0, Math.PI / 2);
+mountSlide(1, 4.15, 2.05, 18.0, -Math.PI / 2);
+mountSlide(2, -4.15, 2.05, 14.3, Math.PI / 2);
+mountSlide(3, 4.15, 2.05, 14.3, -Math.PI / 2);
+mountSlide(4, 4.15, 2.05, 1.5, -Math.PI / 2);
+mountSlide(5, 4.15, 2.05, -2.5, -Math.PI / 2);
+mountSlide(6, -15.65, 2.05, 9.5, Math.PI / 2);
+mountSlide(7, 15.65, 2.05, 9.5, -Math.PI / 2);
+mountSlide(8, -15.65, 2.05, -4.5, Math.PI / 2);
+mountSlide(9, 4.15, 2.05, -6.5, -Math.PI / 2);
+
+// ================= ELEMENT PEDESTALS =================
+const floatingOrbs = [];
+
+function addElementOrb(group, sym, x, z) {
+  const el = ELEMENTS[group].find(e => e.sym === sym);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.9, 16), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  ped.position.set(x, 0.45, z);
+  scene.add(ped);
+
+  const orb = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.35, 1),
+    new THREE.MeshStandardMaterial({ color: el.color, emissive: el.color, emissiveIntensity: 0.45 })
+  );
+  orb.position.set(x, 1.35, z);
+  scene.add(orb);
+  floatingOrbs.push(orb);
+
+  const lbl = makeBadge(`${el.sym} • ${el.shells} shells`);
+  lbl.position.set(x, 2.02, z);
+  scene.add(lbl);
+
+  interactables.push({ x, z, type: 'pickup', group, el, prompt: `🧪 Pick up ${el.name} (${el.sym})` });
+}
+
+addElementOrb('g1', 'Li', -12.5, 12.2);
+addElementOrb('g1', 'Na', -8.0, 12.2);
+addElementOrb('g1', 'K',  -8.0, 6.8);
+addElementOrb('g1', 'Cs', -12.5, 6.8);
+
+addElementOrb('g2', 'Be', 8.0, 12.2);
+addElementOrb('g2', 'Mg', 12.5, 12.2);
+addElementOrb('g2', 'Ca', 12.5, 6.8);
+addElementOrb('g2', 'Ba', 8.0, 6.8);
+
+addElementOrb('g17', 'F',  -12.5, -1.8);
+addElementOrb('g17', 'Cl', -8.0, -1.8);
+addElementOrb('g17', 'Br', -8.0, -7.2);
+addElementOrb('g17', 'I',  -12.5, -7.2);
+
+// Crafting Table & Arena Portal
+const craftTable = new THREE.Mesh(
+  new THREE.BoxGeometry(3.0, 1.0, 1.5),
+  new THREE.MeshStandardMaterial({ color: 0x3b0764, emissive: 0x6b21a8, emissiveIntensity: 0.4 })
+);
+craftTable.position.set(-3.2, 0.5, -16.5);
+scene.add(craftTable);
+const craftSign = makeBadge('⚗️ BOMB CRAFTER', 'rgba(88,28,135,0.92)', '#fde047');
+craftSign.position.set(-3.2, 1.85, -16.5);
+scene.add(craftSign);
+interactables.push({ x: -3.2, z: -16.5, type: 'craft', prompt: '⚗️ Craft Custom Bomb' });
+
+const portalRing = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.16, 12, 32), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+portalRing.position.set(3.2, 1.65, -16.5);
+scene.add(portalRing);
+const portalSign = makeBadge('⚔️ RIVALS BOMB ARENA', 'rgba(180,83,9,0.92)', '#ffffff');
+portalSign.position.set(3.2, 3.35, -16.5);
+scene.add(portalSign);
+interactables.push({ x: 3.2, z: -16.5, type: 'arena_gate', prompt: '⚔️ Enter Rivals Bomb Arena' });
+
+// ================= PROJECTILE LANDING INDICATOR & ARC =================
+const landingGroup = new THREE.Group();
+const outerRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.75, 1.05, 32),
+  new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+);
+outerRing.rotation.x = -Math.PI / 2;
+const innerDot = new THREE.Mesh(
+  new THREE.CircleGeometry(0.28, 24),
+  new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+);
+innerDot.rotation.x = -Math.PI / 2;
+innerDot.position.y = 0.01;
+landingGroup.add(outerRing, innerDot);
+landingGroup.visible = false;
+scene.add(landingGroup);
+
+const ARC_POINTS = 24;
+const arcGeo = new THREE.BufferGeometry();
+const arcPositions = new Float32Array(ARC_POINTS * 3);
+arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPositions, 3));
+const arcLine = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 }));
+arcLine.visible = false;
+scene.add(arcLine);
+
+let selectedLandingPoint = new THREE.Vector3(0, 0.05, -32);
+let hasManualTarget = false;
+
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+
+function selectLandingFromScreen(clientX, clientY) {
+  if (!inArena) return;
+  pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+  pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hits = raycaster.intersectObjects(targetMeshes, false);
+  if (hits.length > 0) {
+    const pt = hits[0].point;
+    const cx = Math.max(-18, Math.min(18, pt.x));
+    const cz = Math.max(-51, Math.min(-23, pt.z));
+    selectedLandingPoint.set(cx, pt.y + 0.04, cz);
+    hasManualTarget = true;
+  }
+}
+
+// ================= HUMANOID AVATARS =================
+function buildAvatar(shirtHex, nameText) {
+  const grp = new THREE.Group();
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.74, 0.3), new THREE.MeshStandardMaterial({ color: shirtHex }));
+  torso.position.y = 1.05; grp.add(torso);
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), new THREE.MeshStandardMaterial({ color: 0xfcd34d }));
+  head.position.y = 1.65; grp.add(head);
+
+  const legGeo = new THREE.BoxGeometry(0.2, 0.68, 0.22);
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+  const lLeg = new THREE.Mesh(legGeo, legMat); lLeg.position.set(-0.15, 0.34, 0);
+  const rLeg = new THREE.Mesh(legGeo, legMat); rLeg.position.set(0.15, 0.34, 0);
+  grp.add(lLeg, rLeg);
+
+  const armGeo = new THREE.BoxGeometry(0.16, 0.62, 0.18);
+  const armMat = new THREE.MeshStandardMaterial({ color: shirtHex });
+  const lArm = new THREE.Mesh(armGeo, armMat); lArm.position.set(-0.38, 1.05, 0);
+  const rArm = new THREE.Mesh(armGeo, armMat); rArm.position.set(0.38, 1.05, 0);
+  grp.add(lArm, rArm);
+
+  const tag = makeBadge(nameText);
+  tag.position.y = 2.28;
+  grp.add(tag);
+
+  return { grp, lLeg, rLeg, lArm, rArm, tag };
+}
+
+const GALLERY_NPCS = [
+  { name: 'Dev (Presenter)', col: 0x38bdf8, x: -2.2, z: 16 },
+  { name: 'Ahnya (Presenter)', col: 0xf43f5e, x: -9, z: 9.5 },
+  { name: 'Aprameya (Presenter)', col: 0xf59e0b, x: 9, z: 9.5 },
+  { name: 'Reyaansh (Presenter)', col: 0x10b981, x: -9, z: -4.5 },
+  { name: 'Shreyansh (Presenter)', col: 0xa855f7, x: 0, z: -15 },
+  { name: 'Science Teacher', col: 0xec4899, x: 2.2, z: 5 },
+  { name: 'Parent Visitor', col: 0x14b8a6, x: -2.2, z: -5 }
+];
+const GALLERY_WPS = [
+  { x: -2.2, z: 16 }, { x: 2.2, z: 9.5 }, { x: -9, z: 9.5 }, { x: 9, z: 9.5 },
+  { x: -2.2, z: -4.5 }, { x: -9, z: -4.5 }, { x: 0, z: -15 }
+];
+
+const galleryCrowd = GALLERY_NPCS.map((cfg, i) => {
+  const av = buildAvatar(cfg.col, cfg.name);
+  av.grp.position.set(cfg.x, 0, cfg.z);
+  scene.add(av.grp);
+  return { ...av, wp: GALLERY_WPS[(i + 1) % GALLERY_WPS.length], speed: 0.03, phase: i };
+});
+
+// ================= PLAYER JUMP, HEIGHT COLLISION & ARENA STATE =================
+let myName = 'Visitor';
+let bag = { g1: null, g2: null, g17: null };
+let equippedBomb = { name: 'Starter Na-Mg-Cl', power: 71, color: '#facc15' };
+let inArena = false;
+let arenaMode = 'ffa';
+let playerHP = 150;
+let playerKOs = 0;
+let throwCooldown = 0;
+
+let playerFeetY = 0;
+let playerVy = 0;
+let isGrounded = true;
+
+function triggerJump() {
+  if (isGrounded) {
+    playerVy = 0.21;
+    isGrounded = false;
+  }
+}
+
+document.getElementById('jump-btn').onpointerdown = (e) => {
+  e.stopPropagation();
+  triggerJump();
+};
+
+function getFloorHeightAt(x, z, currentFeetY) {
+  let highest = 0;
+  for (let r of ramps) {
+    if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) {
+      let t = 0;
+      if (r.dir === 'N') t = (r.maxZ - z) / (r.maxZ - r.minZ);
+      if (r.dir === 'S') t = (z - r.minZ) / (r.maxZ - r.minZ);
+      if (r.dir === 'E') t = (x - r.minX) / (r.maxX - r.minX);
+      if (r.dir === 'W') t = (r.maxX - x) / (r.maxX - r.minX);
+      t = Math.max(0, Math.min(1, t));
+      const ry = r.lowY + t * (r.highY - r.lowY);
+      if (ry > highest) highest = ry;
+    }
+  }
+  for (let p of platforms) {
+    if (x >= p.minX - 0.25 && x <= p.maxX + 0.25 && z >= p.minZ - 0.25 && z <= p.maxZ + 0.25) {
+      if (currentFeetY >= p.topY - 0.35 && p.topY > highest) {
+        highest = p.topY;
+      }
+    }
+  }
+  return highest;
+}
+
+function isHorizontalBlocked(x, z, feetY) {
+  for (let c of wallColliders) {
+    if (x > c.minX && x < c.maxX && z > c.minZ && z < c.maxZ) return true;
+  }
+  for (let p of platforms) {
+    if (x > p.minX - 0.3 && x < p.maxX + 0.3 && z > p.minZ - 0.3 && z < p.maxZ + 0.3) {
+      if (feetY < p.topY - 0.35) return true;
+    }
+  }
+  return false;
+}
+
+const arenaBots = [];
+const activeBombs = [];
+const explosionParticles = [];
+
+['g1', 'g2', 'g17'].forEach(grp => {
+  const sel = document.getElementById('pick-' + grp);
+  ELEMENTS[grp].forEach(el => {
+    const opt = document.createElement('option');
+    opt.value = el.sym;
+    opt.textContent = `${el.sym} (${el.shells} shells)`;
+    sel.appendChild(opt);
+  });
+});
+
+function showToast(msg) {
+  const t = document.getElementById('banner-toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.style.display = 'none', 2300);
+}
+
+function updateHUD() {
+  if (bag.g1) { const s = document.getElementById('slot-g1'); s.textContent = `G1: ${bag.g1.sym}`; s.className = 'slot s1'; }
+  if (bag.g2) { const s = document.getElementById('slot-g2'); s.textContent = `G2: ${bag.g2.sym}`; s.className = 'slot s2'; }
+  if (bag.g17) { const s = document.getElementById('slot-g17'); s.textContent = `G17: ${bag.g17.sym}`; s.className = 'slot s3'; }
+
+  const bSlot = document.getElementById('slot-bomb');
+  const tBtn = document.getElementById('throw-btn');
+  if (equippedBomb) {
+    bSlot.textContent = `💣 ${equippedBomb.name}`;
+    bSlot.className = 'slot bomb-ready';
+    tBtn.style.display = inArena ? 'block' : 'none';
+    tBtn.textContent = `💣 Throw "${equippedBomb.name}"`;
+  }
+  document.getElementById('hud-hp').textContent = `❤️ HP: ${Math.max(0, Math.round(playerHP))}`;
+  document.getElementById('hud-ko').textContent = `🏆 KOs: ${playerKOs}`;
+}
+
+function craftBomb() {
+  const e1 = ELEMENTS.g1.find(e => e.sym === document.getElementById('pick-g1').value);
+  const e2 = ELEMENTS.g2.find(e => e.sym === document.getElementById('pick-g2').value);
+  const e3 = ELEMENTS.g17.find(e => e.sym === document.getElementById('pick-g17').value);
+  const rawName = document.getElementById('bomb-name-input').value.trim();
+  const power = Math.round(e1.power * 0.38 + e2.power * 0.27 + e3.power * 0.35);
+  const bombName = rawName || `${e1.sym}-${e2.sym}-${e3.sym} Bomb`;
+
+  equippedBomb = { name: bombName, power, color: e1.color };
+  updateHUD();
+  closeModal('craft-modal');
+  showToast(`Crafted "${bombName}"! Ready for the Rivals Arena!`);
+}
+
+function selectArenaMode(mode) {
+  arenaMode = mode;
+  ['ffa', 'duel', 'coop', 'pvp'].forEach(m => {
+    document.getElementById('m-' + m).classList.toggle('selected', m === mode);
+  });
+}
+
+const ARENA_SPAWNS = [
+  { x: -14, z: -26, y: 0 }, { x: 14, z: -26, y: 0 }, { x: -14, z: -47, y: 0 },
+  { x: 14, z: -47, y: 0 }, { x: 0, z: -37, y: 2.0 }, { x: -12.5, z: -37, y: 2.4 }
+];
+
+function clearArenaBots() {
+  arenaBots.forEach(b => scene.remove(b.grp));
+  arenaBots.length = 0;
+}
+
+function spawnArenaBot(name, shirtHex, spawnPos, team) {
+  const av = buildAvatar(shirtHex, `${name} [100 HP]`);
+  av.grp.position.set(spawnPos.x, spawnPos.y, spawnPos.z);
+  scene.add(av.grp);
+  const botBombs = [
+    { name: 'Lithium Spark', power: 48, color: '#ff2a5f' },
+    { name: 'Sodium Flare', power: 64, color: '#facc15' },
+    { name: 'Potassium Burst', power: 78, color: '#c084fc' }
+  ];
+  arenaBots.push({
+    ...av, name, team, hp: 100,
+    bomb: botBombs[Math.floor(Math.random() * botBombs.length)],
+    cooldown: 140 + Math.floor(Math.random() * 100),
+    phase: Math.random() * 5, vx: 0, vz: 0
+  });
+}
+
+function enterArena() {
+  closeModal('arena-modal');
+  inArena = true;
+  playerHP = 150;
+  playerFeetY = 0;
+  playerVy = 0;
+  camera.position.set(0, EYE_HEIGHT, -25.5);
+  playerYaw = 0;
+  hasManualTarget = false;
+
+  document.getElementById('arena-hud').style.display = 'flex';
+  document.getElementById('aim-tip').style.display = 'block';
+  document.getElementById('throw-btn').style.display = 'block';
+  landingGroup.visible = true;
+  arcLine.visible = true;
+
+  const modeNames = {
+    ffa: 'Free-For-All',
+    duel: '1v1 Rivals Duel',
+    coop: 'Co-op vs. NPCs',
+    pvp: 'Humans Skirmish'
+  };
+  document.getElementById('hud-mode').textContent = modeNames[arenaMode];
+
+  clearArenaBots();
+  const onlineCount = Object.keys(remotePlayers).length;
+
+  if (arenaMode === 'ffa') {
+    spawnArenaBot('Rival Bot Alpha', 0xf43f5e, ARENA_SPAWNS[2], 'enemy');
+    spawnArenaBot('Rival Bot Beta', 0xf59e0b, ARENA_SPAWNS[3], 'enemy');
+    spawnArenaBot('Platform Sniper Bot', 0xa855f7, ARENA_SPAWNS[4], 'enemy');
+  } else if (arenaMode === 'duel') {
+    if (onlineCount === 0) spawnArenaBot('Champion Bot', 0xef4444, ARENA_SPAWNS[4], 'enemy');
+  } else if (arenaMode === 'coop') {
+    spawnArenaBot('NPC Guard 1', 0xf43f5e, ARENA_SPAWNS[2], 'enemy');
+    spawnArenaBot('NPC Guard 2', 0xf59e0b, ARENA_SPAWNS[3], 'enemy');
+    spawnArenaBot('Fortress Boss', 0xec4899, ARENA_SPAWNS[4], 'enemy');
+  } else if (arenaMode === 'pvp') {
+    if (onlineCount === 0) {
+      spawnArenaBot('Sparring Bot', 0x38bdf8, ARENA_SPAWNS[4], 'enemy');
+      showToast('1 Sparring Bot active until friends join!');
+    }
+  }
+
+  updateHUD();
+  broadcastEvent({ type: 'arena_join', name: myName, mode: arenaMode });
+}
+
+function leaveArena() {
+  inArena = false;
+  clearArenaBots();
+  playerFeetY = 0;
+  playerVy = 0;
+  camera.position.set(0, EYE_HEIGHT, -15.5);
+  playerYaw = Math.PI;
+  document.getElementById('arena-hud').style.display = 'none';
+  document.getElementById('aim-tip').style.display = 'none';
+  document.getElementById('throw-btn').style.display = 'none';
+  landingGroup.visible = false;
+  arcLine.visible = false;
+  updateHUD();
+}
+
+function launchTargetedBomb(startPos, targetPos, flightFrames, bombData, ownerType, ownerName) {
+  const gravity = 0.011;
+  const vx = (targetPos.x - startPos.x) / flightFrames;
+  const vz = (targetPos.z - startPos.z) / flightFrames;
+  const vy = ((targetPos.y - startPos.y) + 0.5 * gravity * flightFrames * flightFrames) / flightFrames;
+
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.24, 14, 14),
+    new THREE.MeshStandardMaterial({ color: bombData.color, emissive: bombData.color, emissiveIntensity: 0.75 })
+  );
+  mesh.position.copy(startPos);
+  const tag = makeBadge(`💣 ${bombData.name}`, 'rgba(15,23,42,0.85)', '#fde047');
+  tag.scale.set(1.8, 0.4, 1);
+  tag.position.y = 0.42;
+  mesh.add(tag);
+  scene.add(mesh);
+
+  activeBombs.push({
+    mesh, vx, vy, vz, gravity,
+    targetPos: targetPos.clone(),
+    fuse: flightFrames,
+    bombData, ownerType, ownerName
+  });
+}
+
+document.getElementById('throw-btn').onclick = () => {
+  if (!inArena || throwCooldown > 0 || !equippedBomb) return;
+  throwCooldown = 36;
+  const startPos = new THREE.Vector3(camera.position.x, camera.position.y - 0.15, camera.position.z);
+  const dist = startPos.distanceTo(selectedLandingPoint);
+  const flightFrames = Math.max(24, Math.min(54, Math.round(20 + dist * 1.4)));
+
+  launchTargetedBomb(startPos, selectedLandingPoint, flightFrames, equippedBomb, 'player', myName);
+  broadcastEvent({
+    type: 'throw_targeted', ownerName: myName,
+    sx: startPos.x, sy: startPos.y, sz: startPos.z,
+    tx: selectedLandingPoint.x, ty: selectedLandingPoint.y, tz: selectedLandingPoint.z,
+    frames: flightFrames, bomb: equippedBomb
+  });
+};
+
+function explodeBomb(pos, bombData, ownerType, ownerName) {
+  playBoomSound(bombData.power);
+  const blastRadius = 3.5 + (bombData.power / 20);
+  const maxDamage = 24 + Math.round(bombData.power * 0.52);
+
+  const count = 28 + Math.floor(bombData.power * 0.7);
+  for (let i = 0; i < count; i++) {
+    const p = new THREE.Mesh(
+      new THREE.SphereGeometry(0.12, 6, 6),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? bombData.color : '#ffffff' })
+    );
+    p.position.copy(pos);
+    scene.add(p);
+    const a = Math.random() * Math.PI * 2;
+    const sp = (0.06 + Math.random() * 0.18) * (bombData.power / 75);
+    explosionParticles.push({
+      mesh: p, vx: Math.cos(a) * sp, vy: 0.06 + Math.random() * 0.18, vz: Math.sin(a) * sp, life: 1.0
+    });
+  }
+
+  arenaBots.forEach(bot => {
+    if (ownerType === 'bot' && bot.name === ownerName) return;
+    if (arenaMode === 'coop' && ownerType === 'bot') return;
+
+    const dx = bot.grp.position.x - pos.x;
+    const dz = bot.grp.position.z - pos.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < blastRadius) {
+      const falloff = 1 - (dist / blastRadius);
+      const dmg = Math.max(10, Math.round(maxDamage * falloff));
+      bot.hp -= dmg;
+      const push = falloff * 0.35;
+      const ang = Math.atan2(dz, dx);
+      bot.vx += Math.cos(ang) * push;
+      bot.vz += Math.sin(ang) * push;
+
+      if (bot.hp <= 0) {
+        if (ownerType === 'player') {
+          playerKOs++;
+          showToast(`💥 "${bombData.name}" knocked out ${bot.name}!`);
+        }
+        bot.hp = 100;
+        const sp = ARENA_SPAWNS[Math.floor(Math.random() * ARENA_SPAWNS.length)];
+        bot.grp.position.set(sp.x, sp.y, sp.z);
+      }
+      bot.grp.remove(bot.tag);
+      bot.tag = makeBadge(`${bot.name} [${bot.hp} HP]`);
+      bot.tag.position.y = 2.28;
+      bot.grp.add(bot.tag);
+    }
+  });
+
+  if (inArena && ownerType !== 'player') {
+    const canHurtPlayer = !(arenaMode === 'coop' && ownerType === 'human');
+    if (canHurtPlayer) {
+      const dx = camera.position.x - pos.x;
+      const dz = camera.position.z - pos.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < blastRadius) {
+        const falloff = 1 - (dist / blastRadius);
+        const dmg = Math.max(5, Math.round((maxDamage * 0.65) * falloff));
+        playerHP -= dmg;
+        if (playerHP <= 0) {
+          playerHP = 150;
+          playerFeetY = 0;
+          camera.position.set(0, EYE_HEIGHT, -25.5);
+          showToast(`Blasted by ${ownerName}! Respawned!`);
+        }
+      }
+    }
+  }
+  updateHUD();
+}
+
+function playBoomSound(power) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(85 + power * 1.4, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(22, ctx.currentTime + 0.65);
+    g.gain.setValueAtTime(0.22, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.72);
+  } catch (e) {}
+}
+
+// ================= MULTIPLAYER (PeerJS) =================
+let peer = null;
+const connections = [];
+const remotePlayers = {};
+
+function joinExhibition() {
+  myName = document.getElementById('player-name-input').value.trim() || ('Visitor-' + Math.floor(100 + Math.random() * 899));
+  const code = (document.getElementById('room-code-input').value.trim() || 'SCIENCE-EXPO').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  closeModal('join-modal');
+  updateHUD();
+  initMultiplayer(code);
+}
+
+function initMultiplayer(roomCode) {
+  if (typeof Peer === 'undefined') return;
+  const hostId = 'mad-sci-rivals-v3-' + roomCode;
+  peer = new Peer(hostId);
+  peer.on('open', () => {
+    document.getElementById('online-badge').textContent = `🟢 Room: ${roomCode} • ${myName} (1 Online)`;
+  });
+  peer.on('connection', conn => setupConn(conn, roomCode));
+  peer.on('error', err => {
+    if (err.type === 'unavailable-id') {
+      peer = new Peer();
+      peer.on('open', () => {
+        const conn = peer.connect(hostId);
+        setupConn(conn, roomCode);
+      });
+      peer.on('connection', conn => setupConn(conn, roomCode));
+    }
+  });
+}
+
+function setupConn(conn, roomCode) {
+  connections.push(conn);
+  conn.on('data', data => {
+    if (data.type === 'state') {
+      const id = data.id || conn.peer;
+      if (!remotePlayers[id]) {
+        const av = buildAvatar(0x38bdf8, data.name || 'Visitor');
+        scene.add(av.grp);
+        remotePlayers[id] = { ...av, tx: data.x, ty: data.y || 0, tz: data.z, yaw: data.yaw, phase: 0 };
+      }
+      remotePlayers[id].tx = data.x;
+      remotePlayers[id].ty = data.y || 0;
+      remotePlayers[id].tz = data.z;
+      remotePlayers[id].yaw = data.yaw;
+      document.getElementById('online-badge').textContent = `🟢 Room: ${roomCode} • ${Object.keys(remotePlayers).length + 1} Online`;
+      connections.forEach(c => { if (c !== conn && c.open) c.send({ ...data, id }); });
+    } else if (data.type === 'throw_targeted') {
+      launchTargetedBomb(
+        new THREE.Vector3(data.sx, data.sy, data.sz),
+        new THREE.Vector3(data.tx, data.ty, data.tz),
+        data.frames, data.bomb, 'human', data.ownerName
+      );
+      connections.forEach(c => { if (c !== conn && c.open) c.send(data); });
+    } else if (data.type === 'arena_join') {
+      showToast(`⚔️ ${data.name} entered the Rivals Arena!`);
+    }
+  });
+  conn.on('close', () => {
+    if (remotePlayers[conn.peer]) {
+      scene.remove(remotePlayers[conn.peer].grp);
+      delete remotePlayers[conn.peer];
+    }
+  });
+}
+
+function broadcastEvent(payload) {
+  connections.forEach(c => { if (c.open) c.send(payload); });
+}
+
+setInterval(() => {
+  if (connections.length > 0) {
+    broadcastEvent({ type: 'state', name: myName, x: camera.position.x, y: playerFeetY, z: camera.position.z, yaw: playerYaw });
+  }
+}, 80);
+
+// ================= CONTROLS =================
+let playerYaw = 0;
+let joyVec = { x: 0, y: 0 };
+let keys = {};
+let turnDir = 0;
+
+const joyBase = document.getElementById('joy-base');
+const joyStick = document.getElementById('joy-stick');
+let joyActive = false;
+
+function moveJoy(cx, cy) {
+  const r = joyBase.getBoundingClientRect();
+  let dx = cx - (r.left + r.width / 2);
+  let dy = cy - (r.top + r.height / 2);
+  const dist = Math.hypot(dx, dy);
+  if (dist > 38) { dx = (dx / dist) * 38; dy = (dy / dist) * 38; }
+  joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+  joyVec.x = dx / 38; joyVec.y = dy / 38;
+}
+joyBase.addEventListener('pointerdown', e => { joyActive = true; joyBase.setPointerCapture(e.pointerId); moveJoy(e.clientX, e.clientY); });
+joyBase.addEventListener('pointermove', e => { if (joyActive) moveJoy(e.clientX, e.clientY); });
+joyBase.addEventListener('pointerup', () => { joyActive = false; joyStick.style.transform = 'translate(0,0)'; joyVec = { x: 0, y: 0 }; });
+
+let lookId = null, startLookX = 0, startLookY = 0, lastX = 0, movedCamera = false;
+canvas.addEventListener('pointerdown', e => {
+  if (lookId === null) {
+    lookId = e.pointerId;
+    startLookX = lastX = e.clientX;
+    startLookY = e.clientY;
+    movedCamera = false;
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerId === lookId) {
+    if (Math.hypot(e.clientX - startLookX, e.clientY - startLookY) > 6) movedCamera = true;
+    playerYaw -= (e.clientX - lastX) * 0.0055;
+    lastX = e.clientX;
+  }
+});
+canvas.addEventListener('pointerup', e => {
+  if (e.pointerId === lookId) {
+    if (!movedCamera && inArena) {
+      selectLandingFromScreen(e.clientX, e.clientY);
+    }
+    lookId = null;
+  }
+});
+
+document.getElementById('btn-left').onpointerdown = () => turnDir = 1;
+document.getElementById('btn-left').onpointerup = () => turnDir = 0;
+document.getElementById('btn-right').onpointerdown = () => turnDir = -1;
+document.getElementById('btn-right').onpointerup = () => turnDir = 0;
+
+window.addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+  if (e.code === 'Space') { e.preventDefault(); triggerJump(); }
+  if (e.key.toLowerCase() === 'f' && inArena) document.getElementById('throw-btn').click();
+});
+window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+// ================= INTERACTIONS & SLIDES =================
+let nearestItem = null;
+const actionBtn = document.getElementById('action-btn');
+
+actionBtn.onclick = () => {
+  if (!nearestItem) return;
+  if (nearestItem.type === 'slide') {
+    currentSlideIdx = nearestItem.slideIndex;
+    openSlideModal(currentSlideIdx);
+  } else if (nearestItem.type === 'pickup') {
+    bag[nearestItem.group] = nearestItem.el;
+    document.getElementById('pick-' + nearestItem.group).value = nearestItem.el.sym;
+    updateHUD();
+    showToast(`Collected ${nearestItem.el.name} (${nearestItem.el.sym})!`);
+  } else if (nearestItem.type === 'craft') {
+    document.getElementById('craft-modal').style.display = 'flex';
+  } else if (nearestItem.type === 'arena_gate') {
+    document.getElementById('arena-modal').style.display = 'flex';
+  }
+};
+
+function openSlideModal(idx) {
+  const s = ACTUAL_SLIDES[idx];
+  document.getElementById('s-modal-title').textContent = `${s.title} (${idx + 1}/10)`;
+  renderSlideToCanvas(document.getElementById('slide-preview'), s);
+  document.getElementById('slide-modal').style.display = 'flex';
+}
+
+function stepSlide(delta) {
+  currentSlideIdx = (currentSlideIdx + delta + ACTUAL_SLIDES.length) % ACTUAL_SLIDES.length;
+  openSlideModal(currentSlideIdx);
+}
+
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+// ================= MAIN ANIMATION LOOP =================
+function animate() {
+  requestAnimationFrame(animate);
+  if (throwCooldown > 0) throwCooldown--;
+
+  let fwd = -joyVec.y;
+  let strafe = joyVec.x * 0.75;
+  if (keys['w'] || keys['arrowup']) fwd += 1;
+  if (keys['s'] || keys['arrowdown']) fwd -= 1;
+  if (keys['a']) strafe -= 0.75;
+  if (keys['d']) strafe += 0.75;
+  if (keys['arrowleft'] || turnDir === 1) playerYaw += 0.04;
+  if (keys['arrowright'] || turnDir === -1) playerYaw -= 0.04;
+
+  if (Math.abs(fwd) > 0.1 || Math.abs(strafe) > 0.1 || turnDir !== 0 || lookId !== null) {
+    hasManualTarget = false;
+  }
+
+  camera.rotation.y = playerYaw;
+  const speed = inArena ? 0.135 : 0.115;
+  const sin = Math.sin(playerYaw), cos = Math.cos(playerYaw);
+  const dx = (-sin * fwd + cos * strafe) * speed;
+  const dz = (-cos * fwd - sin * strafe) * speed;
+
+  if (!isHorizontalBlocked(camera.position.x + dx, camera.position.z, playerFeetY)) camera.position.x += dx;
+  if (!isHorizontalBlocked(camera.position.x, camera.position.z + dz, playerFeetY)) camera.position.z += dz;
+
+  playerVy -= 0.011;
+  playerFeetY += playerVy;
+  const supportY = getFloorHeightAt(camera.position.x, camera.position.z, playerFeetY);
+  if (playerFeetY <= supportY) {
+    playerFeetY = supportY;
+    playerVy = 0;
+    isGrounded = true;
+  } else {
+    isGrounded = false;
+  }
+  camera.position.y = playerFeetY + EYE_HEIGHT;
+
+  if (inArena) {
+    if (!hasManualTarget) {
+      const tx = Math.max(-18, Math.min(18, camera.position.x - sin * 9.5));
+      const tz = Math.max(-51, Math.min(-23, camera.position.z - cos * 9.5));
+      const ty = getFloorHeightAt(tx, tz, 10);
+      selectedLandingPoint.set(tx, ty + 0.04, tz);
+    }
+
+    landingGroup.position.copy(selectedLandingPoint);
+    outerRing.rotation.z += 0.04;
+
+    const startPos = new THREE.Vector3(camera.position.x, camera.position.y - 0.15, camera.position.z);
+    const dist = startPos.distanceTo(selectedLandingPoint);
+    const frames = Math.max(24, Math.min(54, Math.round(20 + dist * 1.4)));
+    const g = 0.011;
+    const vx = (selectedLandingPoint.x - startPos.x) / frames;
+    const vz = (selectedLandingPoint.z - startPos.z) / frames;
+    const vy = ((selectedLandingPoint.y - startPos.y) + 0.5 * g * frames * frames) / frames;
+
+    const posArr = arcGeo.attributes.position.array;
+    for (let i = 0; i < ARC_POINTS; i++) {
+      const tStep = (i / (ARC_POINTS - 1)) * frames;
+      posArr[i * 3] = startPos.x + vx * tStep;
+      posArr[i * 3 + 1] = startPos.y + vy * tStep - 0.5 * g * tStep * tStep;
+      posArr[i * 3 + 2] = startPos.z + vz * tStep;
+    }
+    arcGeo.attributes.position.needsUpdate = true;
+  }
+
+  const px = camera.position.x, pz = camera.position.z;
+  let rTitle = 'Exhibition Main Hall';
+  if (inArena || pz < -21) rTitle = '⚔️ RIVALS BOMB ARENA';
+  else if (pz < -13) rTitle = '🟣 North Lobby: Bomb Crafter & Arena Gate';
+  else if (px < -4.5 && pz > 5) rTitle = '🔴 Room 1: Alkali Metals';
+  else if (px > 4.5 && pz > 5) rTitle = '🟠 Room 2: Alkaline Earth Metals';
+  else if (px < -4.5 && pz < 0) rTitle = '🟢 Room 3: Halogens';
+  document.getElementById('room-name').textContent = rTitle;
+
+  const t = performance.now() * 0.002;
+  portalRing.rotation.z = t * 1.5;
+  floatingOrbs.forEach((orb, idx) => {
+    orb.rotation.y = t + idx;
+    orb.position.y = 1.35 + Math.sin(t * 2 + idx) * 0.08;
+  });
+
+  galleryCrowd.forEach(npc => {
+    const tx = npc.wp.x - npc.grp.position.x;
+    const tz = npc.wp.z - npc.grp.position.z;
+    const d = Math.hypot(tx, tz);
+    if (d < 0.7) {
+      npc.wp = GALLERY_WPS[Math.floor(Math.random() * GALLERY_WPS.length)];
+    } else {
+      const sx = (tx / d) * npc.speed, sz = (tz / d) * npc.speed;
+      if (!isHorizontalBlocked(npc.grp.position.x + sx, npc.grp.position.z + sz, 0)) {
+        npc.grp.position.x += sx; npc.grp.position.z += sz;
+      } else {
+        npc.wp = GALLERY_WPS[Math.floor(Math.random() * GALLERY_WPS.length)];
+      }
+      npc.grp.rotation.y = Math.atan2(tx, tz);
+      npc.phase += 0.16;
+      const sw = Math.sin(npc.phase) * 0.52;
+      npc.lLeg.rotation.x = sw; npc.rLeg.rotation.x = -sw;
+      npc.lArm.rotation.x = -sw * 0.8; npc.rArm.rotation.x = sw * 0.8;
+    }
+  });
+
+  if (inArena) {
+    arenaBots.forEach(bot => {
+      bot.grp.position.x += bot.vx;
+      bot.grp.position.z += bot.vz;
+      bot.vx *= 0.88; bot.vz *= 0.88;
+
+      const toPx = camera.position.x - bot.grp.position.x;
+      const toPz = camera.position.z - bot.grp.position.z;
+      const dist = Math.hypot(toPx, toPz);
+      const ang = Math.atan2(toPx, toPz);
+      bot.grp.rotation.y = ang;
+
+      const strafeAng = ang + Math.sin(t + bot.phase) * 1.15;
+      const moveSpd = dist > 8 ? 0.048 : 0.03;
+      const bx = Math.sin(strafeAng) * moveSpd;
+      const bz = Math.cos(strafeAng) * moveSpd;
+      const bY = bot.grp.position.y;
+      if (!isHorizontalBlocked(bot.grp.position.x + bx, bot.grp.position.z + bz, bY)) {
+        bot.grp.position.x += bx; bot.grp.position.z += bz;
+      }
+      bot.grp.position.y = getFloorHeightAt(bot.grp.position.x, bot.grp.position.z, bY + 0.5);
+
+      bot.phase += 0.18;
+      const sw = Math.sin(bot.phase) * 0.55;
+      bot.lLeg.rotation.x = sw; bot.rLeg.rotation.x = -sw;
+
+      bot.cooldown--;
+      if (bot.cooldown <= 0 && dist < 20) {
+        bot.cooldown = 150 + Math.floor(Math.random() * 100);
+        const startB = new THREE.Vector3(bot.grp.position.x, bot.grp.position.y + 1.4, bot.grp.position.z);
+        const aimTgt = new THREE.Vector3(
+          camera.position.x + (Math.random() - 0.5) * 2.2,
+          playerFeetY + 0.05,
+          camera.position.z + (Math.random() - 0.5) * 2.2
+        );
+        launchTargetedBomb(startB, aimTgt, 44, bot.bomb, 'bot', bot.name);
+      }
+    });
+  }
+
+  Object.values(remotePlayers).forEach(rp => {
+    const dx = rp.tx - rp.grp.position.x;
+    const dz = rp.tz - rp.grp.position.z;
+    rp.grp.position.x += dx * 0.18;
+    rp.grp.position.y += (rp.ty - rp.grp.position.y) * 0.25;
+    rp.grp.position.z += dz * 0.18;
+    rp.grp.rotation.y = rp.yaw + Math.PI;
+    if (Math.hypot(dx, dz) > 0.01) {
+      rp.phase += 0.2;
+      rp.lLeg.rotation.x = Math.sin(rp.phase) * 0.5;
+      rp.rLeg.rotation.x = -Math.sin(rp.phase) * 0.5;
+    }
+  });
+
+  for (let i = activeBombs.length - 1; i >= 0; i--) {
+    const b = activeBombs[i];
+    b.mesh.position.x += b.vx;
+    b.mesh.position.y += b.vy;
+    b.mesh.position.z += b.vz;
+    b.vy -= b.gravity;
+    b.fuse--;
+
+    if (b.fuse <= 0 || b.mesh.position.y <= b.targetPos.y) {
+      explodeBomb(b.targetPos, b.bombData, b.ownerType, b.ownerName);
+      scene.remove(b.mesh);
+      activeBombs.splice(i, 1);
+    }
+  }
+
+  for (let i = explosionParticles.length - 1; i >= 0; i--) {
+    const p = explosionParticles[i];
+    p.mesh.position.x += p.vx;
+    p.mesh.position.y += p.vy;
+    p.mesh.position.z += p.vz;
+    p.vy -= 0.006;
+    p.life -= 0.022;
+    p.mesh.scale.setScalar(Math.max(0.01, p.life));
+    if (p.life <= 0) { scene.remove(p.mesh); explosionParticles.splice(i, 1); }
+  }
+
+  if (!inArena) {
+    let closest = null, bestD = 2.6;
+    interactables.forEach(it => {
+      const d = Math.hypot(it.x - px, it.z - pz);
+      if (d < bestD) { bestD = d; closest = it; }
+    });
+    nearestItem = closest;
+    if (closest) {
+      actionBtn.style.display = 'block';
+      actionBtn.textContent = closest.prompt;
+    } else {
+      actionBtn.style.display = 'none';
+    }
+  } else {
+    actionBtn.style.display = 'none';
+  }
+
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+animate();
+</script>
+</body>
+</html>

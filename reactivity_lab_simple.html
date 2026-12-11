@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reactivity Boom Lab — Grade 6 Science</title>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=-SOLUI36IxOkUEVi2WtStNCKm2rrOcKAQ6ddRqKfDZdJ4Zb_vJCNiOgI43yci7JhGeIgiDXJ13AUZacrOqG7ZSNIh0yQLVpBfVon176hdKGRjlBHkQ4bVp34CzFZBhYn7hCFXZ8559pgF0p7UnU4aCgBtafgyj6hI9tj8PqcWtlfmMjasutMTTRndEKpB0cWj77l53o_ykQNxk2SKyyF7ojad0YSKEGfpb4t6p_fcndgOKKSohnILsAyY3PzL1Gwh7xPSDll18GwdfgzHxjx14rcyT-Z120jIpkKcUjQVuKxzHUVW8Zs6D6Zm2O4iaJ68eARFDtJpUXOZLB-aojLuA" charset="UTF-8"></script><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body {
+    background: #0b1120;
+    color: #f8fafc;
+    min-height: 100vh;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #131c31;
+    border: 1px solid #243252;
+    border-radius: 14px;
+    padding: 12px 20px;
+    margin-bottom: 16px;
+  }
+  header h1 { font-size: 1.35rem; color: #38bdf8; }
+  header span { font-size: 0.85rem; color: #94a3b8; }
+
+  .main {
+    width: 100%;
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 850px) { .main { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #131c31;
+    border: 1px solid #243252;
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .group {
+    margin-bottom: 14px;
+    background: #0d1526;
+    padding: 10px;
+    border-radius: 10px;
+    border-left: 4px solid #38bdf8;
+  }
+  .group.g1 { border-left-color: #f43f5e; }
+  .group.g2 { border-left-color: #f59e0b; }
+  .group.g17 { border-left-color: #10b981; }
+
+  .group-title {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .trend-hint {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+  .btns {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .el-btn {
+    background: #1e293b;
+    border: 2px solid #334155;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 8px 2px;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.15s;
+  }
+  .el-btn:hover { transform: translateY(-2px); }
+  .el-btn b { font-size: 1.05rem; display: block; }
+  .el-btn small { font-size: 0.65rem; color: #94a3b8; }
+
+  .el-btn.active.g1 { background: rgba(244,63,94,0.25); border-color: #f43f5e; }
+  .el-btn.active.g2 { background: rgba(245,158,11,0.25); border-color: #f59e0b; }
+  .el-btn.active.g17 { background: rgba(16,185,129,0.25); border-color: #10b981; }
+
+  .boom-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: white;
+    background: linear-gradient(135deg, #f43f5e, #f59e0b);
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(244,63,94,0.4);
+    transition: 0.15s;
+  }
+  .boom-btn:hover { transform: scale(1.02); }
+  .boom-btn:active { transform: scale(0.98); }
+
+  .visual-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  canvas {
+    width: 100%;
+    background: #070c18;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    display: block;
+  }
+  .meter-box {
+    background: #131c31;
+    border: 1px solid #243252;
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  .meter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .bar-bg {
+    height: 22px;
+    background: #070c18;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #334155;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #f59e0b, #f43f5e);
+    transition: width 0.5s ease;
+  }
+  .pattern-badge {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #bae6fd;
+    font-weight: 600;
+    text-align: center;
+  }
+  .top-controls {
+    display: flex;
+    gap: 8px;
+  }
+  .mini-btn {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>💥 ELEMENT REACTIVITY SIMULATOR</h1>
+    <span>Dev, Ahnya, Aprameya, Reyaansh &amp; Shreyansh</span>
+  </div>
+  <div class="top-controls">
+    <button class="mini-btn" id="soundBtn">🔊 Sound: ON</button>
+    <button class="mini-btn" id="resetBtn">↺ Reset</button>
+  </div>
+</header>
+
+<div class="main">
+  <!-- LEFT: PICK 3 ELEMENTS -->
+  <div class="panel">
+    <div class="group g1">
+      <div class="group-title">
+        <span style="color:#fb7185;">1. Alkali Metals</span>
+        <span>1 Outer e⁻</span>
+      </div>
+      <div class="trend-hint">More shells down the group → MORE reactive ↓</div>
+      <div class="btns" id="g1Btns"></div>
+    </div>
+
+    <div class="group g2">
+      <div class="group-title">
+        <span style="color:#fbbf24;">2. Alkaline Earth</span>
+        <span>2 Outer e⁻</span>
+      </div>
+      <div class="trend-hint">More shells down the group → MORE reactive ↓</div>
+      <div class="btns" id="g2Btns"></div>
+    </div>
+
+    <div class="group g17">
+      <div class="group-title">
+        <span style="color:#34d399;">3. Halogens</span>
+        <span>7 Outer e⁻</span>
+      </div>
+      <div class="trend-hint">Fewer shells at the top → MORE reactive ↑</div>
+      <div class="btns" id="g17Btns"></div>
+    </div>
+
+    <button class="boom-btn" id="testBtn">💥 TEST COMBINATION</button>
+  </div>
+
+  <!-- RIGHT: SHELLS + BLAST CHAMBER + POWER METER -->
+  <div class="visual-col">
+    <canvas id="shellCanvas" width="700" height="210"></canvas>
+    <canvas id="boomCanvas" width="700" height="250"></canvas>
+
+    <div class="meter-box">
+      <div class="meter-header">
+        <span>🔥 Blast Effectiveness</span>
+        <span id="powerLabel" style="color:#38bdf8;">0% — Pick elements &amp; press Test!</span>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" id="powerBar"></div>
+      </div>
+      <div class="pattern-badge" id="patternText">
+        Tip: Try top elements vs. bottom elements to see the Periodic Table pattern!
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  g1: [
+    { sym: 'Li', name: 'Lithium', shells: [2, 1], power: 55, color: '#ff2a5f' },
+    { sym: 'Na', name: 'Sodium', shells: [2, 8, 1], power: 72, color: '#facc15' },
+    { sym: 'K',  name: 'Potassium', shells: [2, 8, 8, 1], power: 85, color: '#c084fc' },
+    { sym: 'Rb', name: 'Rubidium', shells: [2, 8, 18, 8, 1], power: 93, color: '#fb7185' },
+    { sym: 'Cs', name: 'Cesium', shells: [2, 8, 18, 18, 8, 1], power: 100, color: '#38bdf8' }
+  ],
+  g2: [
+    { sym: 'Be', name: 'Beryllium', shells: [2, 2], power: 30, color: '#e2e8f0' },
+    { sym: 'Mg', name: 'Magnesium', shells: [2, 8, 2], power: 58, color: '#ffffff' },
+    { sym: 'Ca', name: 'Calcium', shells: [2, 8, 8, 2], power: 74, color: '#fb923c' },
+    { sym: 'Sr', name: 'Strontium', shells: [2, 8, 18, 8, 2], power: 86, color: '#ef4444' },
+    { sym: 'Ba', name: 'Barium', shells: [2, 8, 18, 18, 8, 2], power: 95, color: '#4ade80' }
+  ],
+  g17: [
+    { sym: 'F',  name: 'Fluorine', shells: [2, 7], power: 100, color: '#fde047' },
+    { sym: 'Cl', name: 'Chlorine', shells: [2, 8, 7], power: 86, color: '#a3e635' },
+    { sym: 'Br', name: 'Bromine', shells: [2, 8, 18, 7], power: 70, color: '#f97316' },
+    { sym: 'I',  name: 'Iodine', shells: [2, 8, 18, 18, 7], power: 52, color: '#a855f7' },
+    { sym: 'At', name: 'Astatine', shells: [2, 8, 18, 32, 18, 7], power: 38, color: '#94a3b8' }
+  ]
+};
+
+let picked = { g1: DATA.g1[1], g2: DATA.g2[1], g17: DATA.g17[1] };
+let soundOn = true;
+let particles = [];
+let rings = [];
+
+function playBoom(score) {
+  if (!soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(80 + score * 1.5, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(22, ctx.currentTime + 0.7);
+    gain.gain.setValueAtTime(0.25, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.75);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.76);
+  } catch (e) {}
+}
+
+function buildButtons() {
+  ['g1', 'g2', 'g17'].forEach(grp => {
+    const box = document.getElementById(grp + 'Btns');
+    box.innerHTML = '';
+    DATA[grp].forEach(el => {
+      const b = document.createElement('button');
+      b.className = `el-btn ${grp} ${picked[grp].sym === el.sym ? 'active' : ''}`;
+      b.innerHTML = `<b>${el.sym}</b><small>${el.shells.length} shells</small>`;
+      b.onclick = () => {
+        picked[grp] = el;
+        buildButtons();
+      };
+      box.appendChild(b);
+    });
+  });
+}
+
+function runTest() {
+  const score = Math.round(picked.g1.power * 0.38 + picked.g2.power * 0.27 + picked.g17.power * 0.35);
+  playBoom(score);
+
+  let rating = 'Small Spark ✨';
+  if (score >= 90) rating = 'MEGA BLAST! 💥🔥';
+  else if (score >= 75) rating = 'BIG EXPLOSION! 🔥';
+  else if (score >= 58) rating = 'MEDIUM POP! ⚡';
+
+  document.getElementById('powerBar').style.width = score + '%';
+  document.getElementById('powerLabel').textContent = `${score}% — ${rating}`;
+  document.getElementById('patternText').textContent =
+    `${picked.g1.name} (${picked.g1.shells.length} shells) + ${picked.g2.name} (${picked.g2.shells.length} shells) + ${picked.g17.name} (${picked.g17.shells.length} shells)`;
+
+  const cx = 350, cy = 125;
+  const count = 30 + score * 1.5;
+  const cols = [picked.g1.color, picked.g2.color, picked.g17.color, '#ffffff'];
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = (1.5 + Math.random() * 5) * (score / 75);
+    particles.push({
+      x: cx, y: cy,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      size: 2.5 + Math.random() * (score / 20),
+      life: 1,
+      col: cols[i % cols.length]
+    });
+  }
+  rings.push({ x: cx, y: cy, r: 10, max: 60 + score * 1.8, alpha: 1, col: picked.g1.color });
+}
+
+// Draw Electron Shells
+const sCanvas = document.getElementById('shellCanvas');
+const sCtx = sCanvas.getContext('2d');
+
+function drawAtom(x, y, el, ringColor) {
+  const n = el.shells.length;
+  const step = 62 / Math.max(n, 2);
+
+  // Nucleus
+  sCtx.beginPath();
+  sCtx.arc(x, y, 14, 0, Math.PI * 2);
+  sCtx.fillStyle = ringColor;
+  sCtx.fill();
+  sCtx.fillStyle = '#070c18';
+  sCtx.font = 'bold 12px sans-serif';
+  sCtx.textAlign = 'center';
+  sCtx.textBaseline = 'middle';
+  sCtx.fillText(el.sym, x, y);
+
+  const t = performance.now() * 0.0015;
+  el.shells.forEach((cnt, idx) => {
+    const r = 20 + idx * step;
+    const outer = idx === n - 1;
+    sCtx.beginPath();
+    sCtx.arc(x, y, r, 0, Math.PI * 2);
+    sCtx.strokeStyle = outer ? ringColor : 'rgba(148,163,184,0.28)';
+    sCtx.lineWidth = outer ? 2 : 1;
+    sCtx.stroke();
+
+    for (let i = 0; i < cnt; i++) {
+      const ang = t + i * (Math.PI * 2 / cnt);
+      sCtx.beginPath();
+      sCtx.arc(x + Math.cos(ang) * r, y + Math.sin(ang) * r, outer ? 3.8 : 2.2, 0, Math.PI * 2);
+      sCtx.fillStyle = outer ? '#ffffff' : '#94a3b8';
+      sCtx.fill();
+    }
+  });
+
+  sCtx.fillStyle = '#e2e8f0';
+  sCtx.font = 'bold 12px sans-serif';
+  sCtx.fillText(`${el.name} (${el.shells[n - 1]} outer e⁻)`, x, y + 88);
+}
+
+function loopShells() {
+  sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+  drawAtom(125, 95, picked.g1, '#f43f5e');
+  drawAtom(350, 95, picked.g2, '#f59e0b');
+  drawAtom(575, 95, picked.g17, '#10b981');
+  requestAnimationFrame(loopShells);
+}
+
+// Draw Blast Chamber
+const bCanvas = document.getElementById('boomCanvas');
+const bCtx = bCanvas.getContext('2d');
+
+function loopBoom() {
+  const w = bCanvas.width, h = bCanvas.height;
+  bCtx.fillStyle = 'rgba(7, 12, 24, 0.32)';
+  bCtx.fillRect(0, 0, w, h);
+
+  bCtx.strokeStyle = '#1e293b';
+  bCtx.lineWidth = 3;
+  bCtx.strokeRect(14, 14, w - 28, h - 28);
+
+  if (particles.length === 0) {
+    bCtx.fillStyle = '#64748b';
+    bCtx.font = 'bold 15px sans-serif';
+    bCtx.textAlign = 'center';
+    bCtx.fillText(`${picked.g1.sym}  +  ${picked.g2.sym}  +  ${picked.g17.sym}  READY`, w / 2, h / 2);
+  }
+
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const rg = rings[i];
+    rg.r += 5;
+    rg.alpha -= 0.025;
+    if (rg.alpha <= 0 || rg.r > rg.max) { rings.splice(i, 1); continue; }
+    bCtx.beginPath();
+    bCtx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+    bCtx.strokeStyle = rg.col;
+    bCtx.globalAlpha = rg.alpha;
+    bCtx.lineWidth = 4;
+    bCtx.stroke();
+    bCtx.globalAlpha = 1;
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vx *= 0.96;
+    p.vy *= 0.96;
+    p.life -= 0.018;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    bCtx.globalAlpha = p.life;
+    bCtx.fillStyle = p.col;
+    bCtx.beginPath();
+    bCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    bCtx.fill();
+    bCtx.globalAlpha = 1;
+  }
+
+  requestAnimationFrame(loopBoom);
+}
+
+document.getElementById('testBtn').onclick = runTest;
+document.getElementById('resetBtn').onclick = () => {
+  particles = [];
+  rings = [];
+  document.getElementById('powerBar').style.width = '0%';
+  document.getElementById('powerLabel').textContent = '0% — Pick elements & press Test!';
+};
+document.getElementById('soundBtn').onclick = (e) => {
+  soundOn = !soundOn;
+  e.target.textContent = soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+};
+
+buildButtons();
+loopShells();
+loopBoom();
+</script>
+</body>
+</html>
